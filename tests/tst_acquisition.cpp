@@ -177,6 +177,9 @@ private slots:
         QVERIFY(!ask(R"({"cmd":"fly"})").value(QStringLiteral("ok")).toBool());
         QVERIFY(!ask("not json").value(QStringLiteral("ok")).toBool());
         QVERIFY(!ask(R"({"cmd":"sterilize","seconds":5000})").value(QStringLiteral("ok")).toBool());
+        // A malformed duration is refused, not replaced by the 300 s default.
+        QVERIFY(!ask(R"({"cmd":"sterilize","seconds":"60"})").value(QStringLiteral("ok")).toBool());
+        QVERIFY(!ask(R"({"cmd":"sterilize","seconds":60.5})").value(QStringLiteral("ok")).toBool());
 
         QVERIFY(ask(R"({"cmd":"stop"})").value(QStringLiteral("ok")).toBool());
         QTRY_COMPARE(ask(R"({"cmd":"status"})").value(QStringLiteral("state")).toString(), QStringLiteral("idle"));

@@ -77,11 +77,14 @@ QJsonObject ControlServer::handle(const QJsonObject &request)
         return reply;
     }
     if (cmd == QLatin1String("sterilize")) {
-        const int seconds = request.value(QStringLiteral("seconds")).toInt(300);
+        // 300 s only when "seconds" is left out. toInt() returns its default
+        // for strings and fractions too, which would turn "60" into 300 s.
+        const QJsonValue value = request.value(QStringLiteral("seconds"));
+        const int seconds = value.isUndefined() ? 300 : value.toInt(-1);
         if (seconds <= 0 || seconds > 1800) {
             QJsonObject err;
             err[QStringLiteral("ok")] = false;
-            err[QStringLiteral("error")] = QStringLiteral("seconds must be 1-1800");
+            err[QStringLiteral("error")] = QStringLiteral("seconds must be an integer 1-1800");
             return err;
         }
         QMetaObject::invokeMethod(m_service, [svc = m_service, seconds] { svc->sterilize(seconds); },

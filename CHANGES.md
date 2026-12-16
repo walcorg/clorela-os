@@ -29,3 +29,6 @@ All notable changes to Clorela-OS are listed here. Dates are UTC.
 - `config.txt`: HDMI 1920×1080, I2C1, USB host mode, SPI0 with the TROPIC01 chip select on GPIO25.
 - `docs/building.md`: how to build the image on the build server, and what to verify in the first build.
 - `docs/legacy-v14.md`: what the `clorela_os_v14` sketch contained and how it maps to this repository.
+
+### Fixed
+- Control socket: `sterilize` refuses a `seconds` value that is not an integer (for example `"60"` or `60.5`) instead of running the 300 s default. The default applies only when `seconds` is left out.
